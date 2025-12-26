@@ -1,1 +1,83 @@
+# ------------------------------------------------------------------------------
+# Global Settings
+# ------------------------------------------------------------------------------
+global:
+  nameOverride: ""
+  fullnameOverride: ""
+  
+# ------------------------------------------------------------------------------
+# Crossplane Provider Configurations
+# ------------------------------------------------------------------------------
+providers:
+  keycloak:
+    enabled: true
+    package: crossplane-contrib/provider-keycloak:v2.12.1
+    controllerConfigRef: ""
+    serviceAccountName: ""
+
+  aws:
+    enabled: true
+    familyPackage: upbound/provider-family-aws:v2.3.0
+    rdsPackage: upbound/provider-aws-rds:v1.0.0
+    controllerConfigRef: ""
+    serviceAccountName: ""
+
+# ------------------------------------------------------------------------------
+# Keycloak Deployment Settings
+# ------------------------------------------------------------------------------
+keycloak:
+  enabled: true
+
+  replicas: 1
+
+  admin:
+    username: admin
+    password: changeme
+
+  database:
+    vendor: postgres
+    host: ""
+    port: 5432
+    username: keycloak
+    password: ""
+    name: keycloak
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+# ------------------------------------------------------------------------------
+# RDS Instance (Managed by Crossplane)
+# ------------------------------------------------------------------------------
+rds:
+  enabled: true
+
+  instance:
+    identifier: keycloak-db
+    engine: postgres
+    engineVersion: "15.3"
+    instanceClass: db.t3.micro
+    allocatedStorage: 20
+    storageType: gp3
+
+  credentials:
+    username: keycloak
+    passwordSecretRef:
+      name: keycloak-db-password
+      key: password
+
+  network:
+    subnetGroupName: ""
+    securityGroupIds: []
+
+# ------------------------------------------------------------------------------
+# Extra Pod Configurations
+# ------------------------------------------------------------------------------
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
 
